@@ -11,16 +11,16 @@ export default function ExtractionAction({
   return (
     <div className="w-full flex flex-col items-center justify-center my-8 space-y-4">
       {/* Extract Target Speaker Button with Internal Loading State */}
-      <div className="flex flex-col items-center gap-2">
+      <div className="flex flex-col items-center gap-2 w-full max-w-sm px-2">
         <button
           type="button"
           onClick={onExtract}
           disabled={!canExtract || isExtracting}
-          className={`px-8 py-4 rounded-2xl font-sans text-sm font-bold flex flex-col items-center justify-center gap-1.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] min-w-[280px] sm:min-w-[320px] ${
+          className={`w-full py-4 px-6 rounded-2xl font-sans text-sm font-bold flex flex-col items-center justify-center gap-1.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] min-h-[58px] ${
             isExtracting
               ? "btn-gold cursor-wait shadow-lg brightness-95 pointer-events-none"
               : canExtract
-              ? "btn-gold cursor-pointer shadow-lg hover:shadow-[0_0_24px_var(--accent-gold-glow)] scale-100 hover:scale-[1.02] active:scale-[0.99]"
+              ? "btn-gold cursor-pointer shadow-lg hover:shadow-[0_0_24px_var(--accent-gold-glow)] scale-100 hover:scale-[1.02] active:scale-[0.98]"
               : "bg-[var(--bg-surface-2)] text-[var(--text-muted)] border border-[var(--border-subtle)] cursor-not-allowed opacity-60"
           }`}
         >

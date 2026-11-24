@@ -143,24 +143,24 @@ export default function AudioUploadCard({
         /* Loaded File State: Waveform Player & Metadata */
         <div className="flex-1 flex flex-col justify-between space-y-4">
           {/* File Meta Info Bar matching Reference 1 */}
-          <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs font-mono">
-            <div className="flex items-center gap-2.5 truncate pr-2">
-              <div className="w-7 h-7 rounded-lg bg-[var(--bg-surface-3)] flex items-center justify-center shrink-0">
+          <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs font-mono gap-2">
+            <div className="flex items-center gap-2.5 truncate min-w-0 flex-1">
+              <div className="w-8 h-8 rounded-lg bg-[var(--bg-surface-3)] flex items-center justify-center shrink-0">
                 <FileAudio className="w-4 h-4 text-[var(--accent-gold)]" />
               </div>
               <span className="truncate font-semibold text-[var(--text-primary)]" title={file.name}>
                 {file.name}
               </span>
             </div>
-            <div className="flex items-center gap-2 text-[var(--text-secondary)] shrink-0 text-[11px]">
-              <span>{formatFileSize(file.size)}</span>
-              <span>•</span>
+            <div className="flex items-center gap-1.5 text-[var(--text-secondary)] shrink-0 text-[10px] sm:text-[11px]">
+              <span className="hidden xs:inline">{formatFileSize(file.size)}</span>
+              <span className="hidden xs:inline">•</span>
               <span className="text-[var(--text-primary)] font-bold">{formatDuration(duration)}</span>
             </div>
           </div>
 
           {/* Web Audio Waveform Player */}
-          <div className="p-1">
+          <div className="p-0.5 sm:p-1">
             <AudioWavePlayer
               audioUrl={audioUrl}
               title={file.name}
@@ -169,13 +169,13 @@ export default function AudioUploadCard({
             />
           </div>
 
-          {/* Action Row: Replace / Remove */}
-          <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)] text-xs font-mono">
+          {/* Action Row: Replace / Remove (Mobile Touch-Optimized 40px+ Targets) */}
+          <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)] text-xs font-mono gap-2">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isExtracting}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--bg-surface-2)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors cursor-pointer disabled:opacity-50 min-h-[40px] active:scale-95"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Replace</span>
@@ -185,7 +185,7 @@ export default function AudioUploadCard({
               type="button"
               onClick={onRemove}
               disabled={isExtracting}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-rose-500/10 text-rose-400 hover:text-rose-300 border border-transparent hover:border-rose-500/20 transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl hover:bg-rose-500/10 text-rose-400 hover:text-rose-300 border border-transparent hover:border-rose-500/20 transition-colors cursor-pointer disabled:opacity-50 min-h-[40px] active:scale-95"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Remove</span>
@@ -199,20 +199,20 @@ export default function AudioUploadCard({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           onClick={() => !isExtracting && fileInputRef.current?.click()}
-          className="flex-1 flex flex-col items-center justify-center p-8 border-2 border-dashed border-[var(--border-subtle)] hover:border-[var(--accent-gold)]/60 rounded-xl bg-[var(--bg-surface-0)]/40 hover:bg-[var(--bg-surface-2)]/40 transition-all duration-200 cursor-pointer text-center group min-h-[190px]"
+          className="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 border-2 border-dashed border-[var(--border-subtle)] hover:border-[var(--accent-gold)]/60 rounded-xl bg-[var(--bg-surface-0)]/40 hover:bg-[var(--bg-surface-2)]/40 transition-all duration-200 cursor-pointer text-center group min-h-[190px] active:scale-[0.99]"
         >
           <div className="w-12 h-12 rounded-2xl bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-muted)] group-hover:text-[var(--accent-gold)] group-hover:border-[var(--accent-gold)]/40 transition-colors mb-3">
             <UploadCloud className="w-6 h-6" />
           </div>
 
-          <h4 className="text-xs font-sans font-medium text-[var(--text-primary)]">
-            Drag & drop your audio file here
+          <h4 className="text-xs sm:text-sm font-sans font-semibold text-[var(--text-primary)]">
+            Drag & drop or tap to browse
           </h4>
           <p className="text-xs text-[var(--accent-gold)] font-medium mt-1">
-            or click to browse
+            Choose an audio recording
           </p>
 
-          <p className="text-[11px] text-[var(--text-muted)] max-w-xs mt-2">
+          <p className="text-[11px] text-[var(--text-muted)] max-w-xs mt-2 px-2">
             {hint}
           </p>
         </div>

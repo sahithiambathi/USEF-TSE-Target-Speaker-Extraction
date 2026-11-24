@@ -28,8 +28,14 @@ SAMPLES_DIR = BASE_DIR / "samples"
 TEMP_DIR.mkdir(parents=True, exist_ok=True)
 SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
 
-# Initialize the inference engine
-extractor = USEFExtractor()
+# Initialize the inference engine in background thread so server starts listening immediately
+extractor = USEFExtractor(async_init=True)
+
+
+@app.on_event("startup")
+async def on_startup():
+    print("[STARTUP] Backend started")
+    print("[STARTUP] Listening on http://127.0.0.1:8000")
 
 
 @app.get("/health")
@@ -38,9 +44,11 @@ def health_check():
     """Fast health check endpoint for system uptime monitoring."""
     return {
         "status": "ok",
+        "service": "USEF-TSE Backend",
         "model_status": extractor.model_status,
         "detail": extractor.status_detail,
         "device": str(extractor.device),
+        "init_duration": extractor.init_duration,
     }
 
 
@@ -53,6 +61,7 @@ def get_status():
         "device": str(extractor.device),
         "model_name": "USEF-TFGridNet (WSJ0-2mix)",
         "sample_rate": extractor.TARGET_SR,
+        "init_duration": extractor.init_duration,
     }
 
 
@@ -184,6 +193,9 @@ async def extract_target_speaker(
             "ref_duration": result["aux_duration"],
             "extracted_duration": result["extracted_duration"],
             "processing_time": result["processing_time"],
+            "inference_time": result.get("inference_time", result["processing_time"]),
+            "preprocess_time": result.get("preprocess_time", 0.0),
+            "save_time": result.get("save_time", 0.0),
             "model_name": result["model_name"],
             "device": result["device"],
             "sample_rate": result["sample_rate"],

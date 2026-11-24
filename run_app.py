@@ -24,7 +24,22 @@ def main():
         cwd=str(BACKEND_DIR),
     )
 
-    time.sleep(2)
+    import urllib.request
+    print("Waiting for backend API to initialize on port 8000...")
+    start_wait = time.time()
+    while time.time() - start_wait < 30:
+        if backend_proc.poll() is not None:
+            print(f"[ERROR] Backend exited prematurely with code {backend_proc.returncode}.")
+            sys.exit(1)
+        try:
+            req = urllib.request.Request("http://127.0.0.1:8000/api/health")
+            with urllib.request.urlopen(req, timeout=0.8) as resp:
+                if resp.status == 200:
+                    print(f"Backend ready in {time.time() - start_wait:.1f}s.")
+                    break
+        except Exception:
+            pass
+        time.sleep(0.5)
 
     print("Starting Vite frontend on http://localhost:5173 ...")
     npm_cmd = "npm.cmd" if sys.platform == "win32" else "npm"

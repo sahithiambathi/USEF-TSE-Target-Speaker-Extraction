@@ -60,7 +60,7 @@ export default function HeroSection({ onStartExtracting, onLoadSample, isExtract
           {/* Left Column: Heading, Subtitle & Action Buttons */}
           <div className="lg:col-span-7 flex flex-col items-start text-left">
             {/* Main Heading with Editorial Serif Italic Highlight */}
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-[var(--text-primary)] leading-[1.14]">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-sans font-bold tracking-tight text-[var(--text-primary)] leading-[1.15]">
               Every Voice <br />
               <span className="font-normal">Deserves to </span>
               <span className="font-editorial italic font-normal text-gold-gradient tracking-normal">
@@ -69,17 +69,17 @@ export default function HeroSection({ onStartExtracting, onLoadSample, isExtract
             </h1>
 
             {/* Supporting Text */}
-            <p className="mt-5 text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-xl font-sans">
+            <p className="mt-4 sm:mt-5 text-sm sm:text-base md:text-lg text-[var(--text-secondary)] leading-relaxed max-w-xl font-sans">
               Extract the target speaker from mixed audio with precision using USEF-TSE.
             </p>
 
-            {/* Action Buttons */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5 w-full sm:w-auto">
+            {/* Action Buttons - Mobile friendly full-width / Desktop inline */}
+            <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 w-full sm:w-auto">
               {/* Start Extracting Primary Button */}
               <button
                 type="button"
                 onClick={onStartExtracting}
-                className="btn-gold px-7 py-3 rounded-full text-xs font-sans font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-lg"
+                className="btn-gold w-full sm:w-auto px-7 py-3 rounded-full text-xs font-sans font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-lg min-h-[44px] active:scale-98 transition-transform"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 <span>Start Extracting</span>
@@ -89,7 +89,7 @@ export default function HeroSection({ onStartExtracting, onLoadSample, isExtract
               <button
                 type="button"
                 onClick={scrollToHowItWorks}
-                className="px-5 py-3 rounded-full font-sans text-xs font-semibold bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all duration-200 cursor-pointer flex items-center gap-2 shadow-sm"
+                className="w-full sm:w-auto px-5 py-3 rounded-full font-sans text-xs font-semibold bg-[var(--bg-surface-1)] hover:bg-[var(--bg-surface-2)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-sm min-h-[44px] active:scale-98"
               >
                 <Compass className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
                 <span>Explore How It Works</span>
@@ -100,7 +100,7 @@ export default function HeroSection({ onStartExtracting, onLoadSample, isExtract
                 type="button"
                 onClick={onLoadSample}
                 disabled={isExtracting}
-                className="px-4 py-3 rounded-full font-sans text-xs font-semibold bg-[var(--accent-gold-dim)] hover:bg-[var(--accent-gold)]/25 text-[var(--accent-gold)] border border-[var(--accent-gold)]/30 transition-all duration-200 cursor-pointer disabled:opacity-50 flex items-center gap-2"
+                className="w-full sm:w-auto px-4 py-3 rounded-full font-sans text-xs font-semibold bg-[var(--accent-gold-dim)] hover:bg-[var(--accent-gold)]/25 text-[var(--accent-gold)] border border-[var(--accent-gold)]/30 transition-all duration-200 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 min-h-[44px] active:scale-98"
                 title="Immediately test using verified 2-speaker audio"
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -110,8 +110,8 @@ export default function HeroSection({ onStartExtracting, onLoadSample, isExtract
           </div>
 
           {/* Right Column: Realistic Metallic Microphone Asset (Separate Reusable Component) */}
-          <div className="lg:col-span-5 flex items-center justify-center pt-4 lg:pt-0">
-            <HeroMicrophone className="w-full max-w-[380px] lg:max-w-[420px]" />
+          <div className="lg:col-span-5 flex items-center justify-center pt-6 lg:pt-0">
+            <HeroMicrophone className="w-full max-w-[240px] sm:max-w-[320px] md:max-w-[380px] lg:max-w-[420px]" />
           </div>
         </div>
       </div>

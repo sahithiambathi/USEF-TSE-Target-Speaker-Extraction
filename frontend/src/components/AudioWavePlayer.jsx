@@ -12,10 +12,23 @@ export default function AudioWavePlayer({
   const [isMuted, setIsMuted] = useState(false);
   const audioRef = useRef(null);
 
+  // Responsive bar count: 32 bars on mobile screens (<640px), 46 on desktop
+  const [barCount, setBarCount] = useState(() =>
+    typeof window !== "undefined" && window.innerWidth < 640 ? 32 : 46
+  );
+
+  useEffect(() => {
+    const handleResize = () => {
+      setBarCount(window.innerWidth < 640 ? 32 : 46);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   // Extract genuine waveform peaks from actual audio file using Web Audio API
   const { peaks, duration: decodedDuration, isLoading: isWaveformLoading } = useAudioWaveform(
     audioUrl,
-    46
+    barCount
   );
 
   useEffect(() => {
@@ -107,7 +120,7 @@ export default function AudioWavePlayer({
             <span>Decoding PCM audio waveform...</span>
           </div>
         ) : peaks.length > 0 ? (
-          <div className="w-full h-full flex items-center justify-between gap-[3px]">
+          <div className="w-full h-full flex items-center justify-between gap-[2px] sm:gap-[3px]">
             {peaks.map((peak, idx) => {
               const barProgress = idx / peaks.length;
               const hasPlayed = barProgress <= progressRatio;
@@ -174,9 +187,9 @@ export default function AudioWavePlayer({
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? "Pause audio" : "Play audio"}
-            className={`w-8 h-8 rounded-full flex items-center justify-center font-bold transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
+            className={`w-9 h-9 sm:w-8 sm:h-8 min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center font-bold transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] active:scale-95 shadow-sm ${
               isExtracted
-                ? "bg-[var(--accent-gold)] text-[#090a10] hover:bg-[var(--accent-gold-hover)] shadow-sm"
+                ? "bg-[var(--accent-gold)] text-[#090a10] hover:bg-[var(--accent-gold-hover)]"
                 : "bg-[var(--bg-surface-2)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-subtle)]"
             }`}
           >
@@ -184,13 +197,13 @@ export default function AudioWavePlayer({
           </button>
 
           {/* Time display */}
-          <span className="font-mono text-[11px] text-[var(--text-primary)] font-semibold">
+          <span className="font-mono text-[10px] sm:text-[11px] text-[var(--text-primary)] font-semibold">
             {formatTime(currentTime)} / {formatTime(effectiveDuration)}
           </span>
         </div>
 
         {/* Volume & Replay Controls */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => {
@@ -199,8 +212,9 @@ export default function AudioWavePlayer({
                 setCurrentTime(0);
               }
             }}
-            className="p-1.5 rounded-full hover:bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer active:scale-95"
             title="Restart track"
+            aria-label="Restart audio track"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -213,8 +227,9 @@ export default function AudioWavePlayer({
                 setIsMuted(!isMuted);
               }
             }}
-            className="p-1.5 rounded-full hover:bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer active:scale-95"
             title={isMuted ? "Unmute" : "Mute"}
+            aria-label={isMuted ? "Unmute audio" : "Mute audio"}
           >
             {isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-400" /> : <Volume2 className="w-3.5 h-3.5" />}
           </button>

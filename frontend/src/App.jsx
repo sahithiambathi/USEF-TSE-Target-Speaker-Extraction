@@ -9,6 +9,7 @@ import OutputSection from "./components/OutputSection";
 import InsideExtractionProcess from "./components/InsideExtractionProcess";
 import AboutResearchSection from "./components/AboutResearchSection";
 import Footer from "./components/Footer";
+import PWAInstallBanner from "./components/PWAInstallBanner";
 import { ThemeProvider } from "./context/ThemeContext";
 
 function MainStudio() {
@@ -332,6 +333,9 @@ function MainStudio() {
 
       {/* 6. Footer */}
       <Footer />
+
+      {/* 7. PWA Installation Banner & Mobile Support */}
+      <PWAInstallBanner />
     </div>
   );
 }
