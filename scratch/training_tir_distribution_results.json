@@ -1,0 +1,208 @@
+{
+  "Org_Mix_2_Sounds": {
+    "num_mixtures": 1000,
+    "num_speakers_per_mix": 2,
+    "total_extractions": 2000,
+    "tir_stats": {
+      "mean_db": 0.0,
+      "std_db": 10.98,
+      "median_db": 0.0,
+      "min_db": -78.93,
+      "max_db": 78.93,
+      "p10_db": -13.49,
+      "p25_db": -7.86,
+      "p75_db": 7.86,
+      "p90_db": 13.49
+    },
+    "tir_threshold_counts": {
+      "below_neg_5dB": {
+        "count": 692,
+        "pct": 34.6
+      },
+      "below_neg_10dB": {
+        "count": 295,
+        "pct": 14.75
+      },
+      "below_neg_15dB": {
+        "count": 89,
+        "pct": 4.45
+      },
+      "below_neg_20dB": {
+        "count": 11,
+        "pct": 0.55
+      }
+    },
+    "target_rms_stats": {
+      "mean": 0.0794,
+      "median": 0.0563,
+      "std": 0.053
+    },
+    "interferer_rms_stats": {
+      "mean": 0.0794,
+      "median": 0.0563,
+      "std": 0.053
+    },
+    "target_active_speech_pct": {
+      "mean": 76.3,
+      "median": 78.0,
+      "min": 2.9,
+      "max": 100.0
+    },
+    "max_interferer_to_target_db": {
+      "mean_db": -0.0,
+      "median_db": -0.0,
+      "max_db": 78.93,
+      "count_above_10dB": 295,
+      "pct_above_10dB": 14.75
+    }
+  },
+  "Org_Mix_4_Sounds": {
+    "num_mixtures": 1000,
+    "num_speakers_per_mix": 4,
+    "total_extractions": 4000,
+    "tir_stats": {
+      "mean_db": -6.85,
+      "std_db": 6.87,
+      "median_db": -6.67,
+      "min_db": -79.94,
+      "max_db": 12.98,
+      "p10_db": -15.21,
+      "p25_db": -11.98,
+      "p75_db": -1.71,
+      "p90_db": 1.39
+    },
+    "tir_threshold_counts": {
+      "below_neg_5dB": {
+        "count": 2289,
+        "pct": 57.23
+      },
+      "below_neg_10dB": {
+        "count": 1384,
+        "pct": 34.6
+      },
+      "below_neg_15dB": {
+        "count": 434,
+        "pct": 10.85
+      },
+      "below_neg_20dB": {
+        "count": 42,
+        "pct": 1.05
+      }
+    },
+    "target_rms_stats": {
+      "mean": 0.0867,
+      "median": 0.077,
+      "std": 0.047
+    },
+    "interferer_rms_stats": {
+      "mean": 0.166,
+      "median": 0.1641,
+      "std": 0.0404
+    },
+    "target_active_speech_pct": {
+      "mean": 73.6,
+      "median": 75.1,
+      "min": 5.9,
+      "max": 100.0
+    },
+    "max_interferer_to_target_db": {
+      "mean_db": 4.94,
+      "median_db": 4.96,
+      "max_db": 78.08,
+      "count_above_10dB": 972,
+      "pct_above_10dB": 24.3
+    }
+  },
+  "Org_Mix_9_Sounds": {
+    "num_mixtures": 1000,
+    "num_speakers_per_mix": 9,
+    "total_extractions": 9000,
+    "tir_stats": {
+      "mean_db": -16.29,
+      "std_db": 11.05,
+      "median_db": -16.6,
+      "min_db": -45.74,
+      "max_db": 7.8,
+      "p10_db": -34.21,
+      "p25_db": -22.15,
+      "p75_db": -6.28,
+      "p90_db": -2.23
+    },
+    "tir_threshold_counts": {
+      "below_neg_5dB": {
+        "count": 7176,
+        "pct": 79.73
+      },
+      "below_neg_10dB": {
+        "count": 6092,
+        "pct": 67.69
+      },
+      "below_neg_15dB": {
+        "count": 5125,
+        "pct": 56.94
+      },
+      "below_neg_20dB": {
+        "count": 3135,
+        "pct": 34.83
+      }
+    },
+    "target_rms_stats": {
+      "mean": 0.0732,
+      "median": 0.0432,
+      "std": 0.0688
+    },
+    "interferer_rms_stats": {
+      "mean": 0.2795,
+      "median": 0.2802,
+      "std": 0.051
+    },
+    "target_active_speech_pct": {
+      "mean": 70.7,
+      "median": 71.8,
+      "min": 3.3,
+      "max": 100.0
+    },
+    "max_interferer_to_target_db": {
+      "mean_db": 13.25,
+      "median_db": 13.26,
+      "max_db": 43.74,
+      "count_above_10dB": 5633,
+      "pct_above_10dB": 62.59
+    }
+  },
+  "Stage_C_Curriculum_Total": {
+    "total_extractions": 15000,
+    "composition": {
+      "2_speaker": {
+        "samples": 2000,
+        "pct": 13.3
+      },
+      "4_speaker": {
+        "samples": 4000,
+        "pct": 26.7
+      },
+      "9_speaker": {
+        "samples": 9000,
+        "pct": 60.0
+      }
+    },
+    "tir_threshold_counts": {
+      "below_neg_5dB": {
+        "count": 10157,
+        "pct": 67.71
+      },
+      "below_neg_10dB": {
+        "count": 7771,
+        "pct": 51.81
+      },
+      "below_neg_15dB": {
+        "count": 5648,
+        "pct": 37.65
+      },
+      "below_neg_20dB": {
+        "count": 3188,
+        "pct": 21.25
+      }
+    }
+  }
+}

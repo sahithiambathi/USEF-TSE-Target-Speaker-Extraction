@@ -59,7 +59,7 @@ def get_status():
         "status": extractor.model_status,
         "detail": extractor.status_detail,
         "device": str(extractor.device),
-        "model_name": "USEF-TFGridNet (WSJ0-2mix)",
+        "model_name": extractor.model_name,
         "sample_rate": extractor.TARGET_SR,
         "init_duration": extractor.init_duration,
     }

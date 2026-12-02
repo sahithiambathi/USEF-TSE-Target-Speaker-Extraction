@@ -42,6 +42,8 @@ yarn-error.log*
 pnpm-debug.log*
 
 # 5. Local Redesign & Safety Backups
+*.orig
+*.bak
 *_backup/
 frontend_neon_brutalist_backup/
 frontend_src_neon_brutalist_backup/
@@ -57,3 +59,15 @@ desktop.ini
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# large files and generated folders
+*.pt
+*.pth
+*.pth.tar
+*.ckpt
+*.zip
+node_modules/
+dist/
+__pycache__/
+checkpoints/
+.git_nested_backup/

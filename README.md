@@ -1,393 +1,214 @@
 # USEF-TSE: Target Speaker Extraction Web Application
+## SANADA Fine-Tuned — Stage C Production Release
 
-A full-stack web application for demonstrating **Universal Speaker Embedding Free Target Speaker Extraction (USEF-TSE)** using a pretrained USEF-TFGridNet model.
+A full-stack web application for demonstrating **Universal Speaker Embedding Free Target Speaker Extraction (USEF-TSE)** using a USEF-TFGridNet model fine-tuned on the SANADA dataset.
 
-This project integrates the original USEF-TSE research implementation with three web application interfaces: a main research/demo interface, a desktop user interface, and a mobile-friendly Progressive Web App (PWA).
+Users upload a multi-speaker audio mixture and a short reference recording of the target speaker, extract the target speaker's voice, listen to the result, and download the extracted audio.
 
-Users can upload a multi-speaker audio mixture and a short reference recording of the target speaker, extract the target speaker's speech, listen to the result, and download the extracted audio.
-
-**Based on the research paper:**  
-USEF-TSE: Universal Speaker Embedding Free Target Speaker Extraction by Z. Bang et al.  
-[Research Paper – arXiv:2409.02615](https://arxiv.org/abs/2409.02615)
+**Based on the research paper:**
+USEF-TSE: Universal Speaker Embedding Free Target Speaker Extraction by Z. Bang et al.
+[arXiv:2409.02615](https://arxiv.org/abs/2409.02615)
 
 ---
 
-## 🚀 Key Features
+## 🧠 Model: USEF-TFGridNet (Stage C, SANADA Fine-Tuned)
 
-- **Deep Learning-Based Extraction:** Uses a pretrained USEF-TFGridNet model.
-- **Two Audio Inputs:** Upload a mixed audio recording and a reference recording of the target speaker.
-- **Target Speaker Extraction:** Processes the audio through the USEF-TSE inference pipeline.
-- **Interactive Audio Playback:** Listen to input recordings using integrated audio players and waveform visualizations.
-- **Extraction Results:** Listen to and download the extracted target speech as a WAV file.
-- **Demo Samples:** Load built-in sample recordings to try the application.
-- **Three Application Interfaces:** Main research/demo, desktop user, and mobile user interfaces.
-- **Progressive Web App (PWA):** Mobile interface supports installation on compatible devices.
-- **Backend Model Status:** Check model initialization and readiness through the application.
-- **Full-Stack Architecture:** React frontend integrated with a FastAPI and PyTorch backend.
+The pretrained USEF-TFGridNet was fine-tuned on the **SANADA dataset** using a 3-stage curriculum:
 
-## 🖥️ Application Interfaces
+| Stage | Mix Type | Epochs | Best Val SI-SNRi |
+|---|---|---|---|
+| Stage A | 2-speaker | 10 | 17.49 dB |
+| Stage B | 4-speaker | 5 | 14.15 dB |
+| **Stage C** | **2+4+9-speaker** | **3** | **12.56 dB** |
 
-The project provides three ways to interact with the USEF-TSE system.
+**Production checkpoint:** `best_stage_c_sanada.pt`
+- SHA-256: `C184FE04C7C1FEC9C5B1FA00D405365AEEEABFA253EE9B926874E6D000F2A7D6`
+- Epoch: 3 | Val SI-SNRi: 12.56 dB | Parameters: 15,641,885
 
-### 1. Main Research/Demo Application
+**Full evaluation (1,500 test extractions, 0 failures):**
+- Mean SI-SNRi: **11.68 dB** (vs baseline 1.71 dB, improvement: **+9.97 dB**)
+- 2-speaker: 13.97 dB | 4-speaker: 14.35 dB | 9-speaker: 9.99 dB
 
-- Designed for demonstrating the target speaker extraction system.
-- Provides audio upload, playback, extraction, and output download.
-- Includes model status information and demo sample functionality.
+See [`docs/STAGE_C_CHECKPOINT.md`](docs/STAGE_C_CHECKPOINT.md),
+[`docs/TRAINING_STAGES.md`](docs/TRAINING_STAGES.md), and
+[`docs/EVALUATION_RESULTS.md`](docs/EVALUATION_RESULTS.md) for full details.
 
-**Run:**
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- Python 3.10+
+- PyTorch 2.0+
+- Node.js 18+ and npm
+
+### 1. Install Python dependencies
+
+```bash
+cd backend
+pip install -r requirements.txt
+```
+
+### 2. Verify checkpoint is present
+
+```
+backend/checkpoints/best_stage_c_sanada.pt   ← Stage C production model (~179 MB)
+backend/checkpoints/usef_tfgridnet_wsj02mix.pth.tar  ← Baseline pretrained (preserved)
+```
+
+### 3. Run an application
+
+**Main research/demo interface (port 5173):**
 ```bash
 python run_app.py
 ```
 
-**URL:** http://localhost:5173
-
-### 2. Desktop User Application
-
-- Provides a dedicated, user-friendly interface.
-- Supports mixture and reference audio uploads.
-- Includes audio playback, extraction controls, and output download.
-
-**Run:**
+**Desktop user interface (port 5174):**
 ```bash
 python run_app_user.py
 ```
 
-**URL:** http://localhost:5174
-
-### 3. Mobile User Application (PWA)
-
-- Provides a mobile-friendly interface.
-- Supports audio uploads and target speaker extraction.
-- Includes mobile-optimized audio playback and output controls.
-- Supports installation as a Progressive Web App on compatible devices.
-
-**Run:**
+**Mobile PWA interface (port 5175, LAN accessible):**
 ```bash
 python run_app_user_mobile.py
 ```
 
-**Local URL:** http://localhost:5175
-
-**Access from a mobile phone:**
-
-1. Connect your phone and computer to the same Wi-Fi network.
-2. Start the mobile application using `python run_app_user_mobile.py`.
-3. Open the phone-access URL printed in the terminal.
-4. Open the URL in Chrome on your Android phone.
-5. Select **Install App** or use Chrome's **Add to Home screen** option.
-
-The launcher displays the computer's LAN IP address and mobile access URL.
+Each launcher starts the backend and frontend together.
+Press **Ctrl+C** to stop both.
 
 ---
 
-## 🧠 How USEF-TFGridNet Works
+## 🖥️ Application Interfaces
 
-The application uses USEF-TFGridNet as its target speaker extraction model.
+### 1. Main Research/Demo — `frontend/` (port 5173)
 
-At a high level, the model follows these stages:
+- Full feature set: audio upload, demo samples, model status panel, extraction process visualisation, waveform display
+- Shows `InsideExtractionProcess` diagram with timing breakdown
+- Includes `AboutResearchSection` with USEF-TSE paper details
 
-1. **Audio Encoding:** The mixture and reference audio are transformed into time-frequency representations using STFT-based processing and encoded into feature representations.
-2. **Feature Fusion:** Mixture and reference features are combined using reference-conditioned cross-attention.
-3. **TF-GridNet Separator:** The fused features are processed by the TF-GridNet separator to estimate the target speaker's speech representation.
-4. **Audio Reconstruction:** The estimated representation is reconstructed into a time-domain audio signal using inverse STFT (iSTFT).
+### 2. Desktop User — `frontend-user/` (port 5174)
 
-### TF-GridNet Separator Components
+- Clean, focused interface for end users
+- Mixture upload + reference upload → extraction → playback + download
+- No technical metadata panels
 
-| Component | Function |
-|---|---|
-| Intra-frame full-band module | Uses a bidirectional LSTM to model frequency-related information within each frame. |
-| Inter-frame sub-band temporal module | Uses a bidirectional LSTM to model temporal relationships across frames. |
-| Cross-frame self-attention | Captures relationships between different time frames using attention. |
+### 3. Mobile PWA — `frontend-user-mobile/` (port 5175)
 
-**Note:** Reference-conditioned cross-attention in the feature fusion stage and cross-frame self-attention inside the separator are two distinct attention operations.
-
----
-
-## 🖼️ System Architecture
-
-The following diagram illustrates the overall architecture and workflow of the application. 
-![USEF-TSE System Architecture](docs/architecture.jpeg)
-
-### Application Workflow
-
-1. The user uploads a mixed audio recording and a target speaker reference recording.
-2. The selected React frontend sends both audio inputs to the FastAPI backend.
-3. The backend validates and preprocesses the uploaded audio.
-4. The USEF-TFGridNet model processes the mixture and reference features.
-5. The model estimates the target speaker's speech.
-6. The backend returns the extracted audio to the frontend.
-7. The user can listen to and download the extracted WAV file.
-
-All three interfaces communicate with the same backend running on port `8000`.
+- Fully responsive mobile-first layout
+- LAN accessible from phones on the same Wi-Fi network
+- Installable as a Progressive Web App (PWA) via Chrome → "Add to Home screen"
 
 ---
 
-## 🛠️ Technology Stack
+## ⚙️ Backend Configuration
 
-| Component | Technology |
-|---|---|
-| Frontend | React, Vite |
-| Styling | Tailwind CSS |
-| Backend | Python, FastAPI |
-| Deep Learning | PyTorch |
-| Extraction Model | USEF-TFGridNet |
-| Audio Processing | STFT / iSTFT |
-| Audio Resampling | SciPy |
-| Audio File Handling | SoundFile |
-| Communication | REST API |
-| Mobile Application | Progressive Web App (PWA) |
+The backend (`backend/app.py` + `backend/inference.py`) is a FastAPI server on port 8000.
 
----
+### Checkpoint priority order
 
-## 📁 Repository Structure
+1. `USEF_CHECKPOINT` environment variable (explicit override)
+2. `backend/checkpoints/best_stage_c_sanada.pt` ← **default (Stage C, production)**
+3. `backend/checkpoints/usef_tfgridnet_wsj02mix.pth.tar` ← fallback (pretrained baseline)
 
-```text
-USEF-TSE-Target-Speaker-Extraction/
-│
-├── original-USEF-TSE/             # Original research source code
-│   ├── config/                    # Model configurations
-│   ├── models/                    # Model architectures and layers
-│   ├── dataset/                   # Dataset loading utilities
-│   ├── trainer/                   # Training routines
-│   ├── utils/                     # Supporting utilities
-│   └── LICENSE                    # Original research license
-│
-├── backend/
-│   ├── app.py                     # FastAPI application and API endpoints
-│   ├── inference.py               # USEF-TFGridNet inference pipeline
-│   ├── create_samples.py          # Demo sample generation
-│   ├── requirements.txt           # Python dependencies
-│   ├── checkpoints/               # Pretrained model checkpoint location
-│   ├── samples/                   # Built-in demo audio samples
-│   └── temp/                      # Temporary audio files
-│
-├── frontend/                      # Main research/demo interface
-│   ├── public/                    # Static assets and PWA files
-│   ├── src/
-│   │   ├── components/            # React components
-│   │   ├── hooks/                 # Custom React hooks
-│   │   ├── App.jsx
-│   │   └── index.css
-│   └── package.json
-│
-├── frontend-user/                 # Desktop user interface
-│   ├── public/                    # Static assets and PWA files
-│   ├── src/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── hooks/
-│   │   ├── App.jsx
-│   │   └── index.css
-│   └── package.json
-│
-├── frontend-user-mobile/          # Mobile user interface
-│   ├── public/                    # Icons, manifest and service worker
-│   ├── src/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── hooks/
-│   │   ├── App.jsx
-│   │   └── index.css
-│   └── package.json
-│
-├── docs/
-│   └── architecture.jpeg          # System architecture diagram
-│
-├── run_app.py                     # Main application launcher
-├── run_app_user.py                # Desktop user application launcher
-├── run_app_user_mobile.py         # Mobile application launcher
-│
-└── README.md
-```
-
----
-
-## 💻 Installation and Setup
-
-### 1. Prerequisites
-
-Install the following:
-
-- Python 3.10 or later
-- Node.js compatible with Vite 8 (Node.js 20.19+ or 22.12+)
-- npm
-- Git
-
-### 2. Clone the Repository
-
-```bash
-git clone https://github.com/sahithiambathi/USEF-TSE-Target-Speaker-Extraction.git
-
-cd USEF-TSE-Target-Speaker-Extraction
-```
-
-### 3. Create and Activate a Python Virtual Environment
-
-**Windows:**
-
+To use the pretrained baseline for comparison (PowerShell):
 ```powershell
-python -m venv .venv
-.venv\Scripts\activate
+$env:USEF_CHECKPOINT = "checkpoints\usef_tfgridnet_wsj02mix.pth.tar"
+python app.py
 ```
 
-**Linux/macOS:**
+See `backend/.env.example` for more details.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-```
+### API Endpoints
 
-### 4. Install Backend Dependencies
-
-From the project root:
-
-```bash
-pip install -r backend/requirements.txt
-```
-
-### 5. Install Frontend Dependencies
-
-Install dependencies separately for all three frontend applications.
-
-**Main frontend:**
-
-```bash
-cd frontend
-npm install
-cd ..
-```
-
-**Desktop user frontend:**
-
-```bash
-cd frontend-user
-npm install
-cd ..
-```
-
-**Mobile user frontend:**
-
-```bash
-cd frontend-user-mobile
-npm install
-cd ..
-```
-
-These installation steps are required during the initial setup or whenever dependencies change.
-
----
-
-## 📦 Pretrained Model Checkpoint Setup
-
-The pretrained model checkpoint is not included in this GitHub repository because of its large file size.
-
-The application requires the USEF-TFGridNet checkpoint to perform target speaker extraction.
-
-**Expected checkpoint location:**
-
-```text
-backend/
-└── checkpoints/
-    └── usef_tfgridnet_wsj02mix.pth.tar
-```
-
-Before running the application:
-
-1. Obtain the pretrained checkpoint from an authorized source.
-2. Refer to `backend/checkpoints/README.md` for checkpoint setup instructions.
-3. Place the downloaded checkpoint inside `backend/checkpoints/`.
-4. Ensure the filename is exactly:
-
-```text
-usef_tfgridnet_wsj02mix.pth.tar
-```
-
-**Note:** The application cannot perform model inference without the required checkpoint.
-
----
-
-## ▶️ Running the Applications
-
-Run the desired launcher from the project root after installing dependencies and placing the checkpoint.
-
-| Application | Command | Frontend URL |
+| Method | Endpoint | Description |
 |---|---|---|
-| Main research/demo | `python run_app.py` | http://localhost:5173 |
-| Desktop user | `python run_app_user.py` | http://localhost:5174 |
-| Mobile user | `python run_app_user_mobile.py` | http://localhost:5175 |
+| GET | `/api/health` | Fast health check; returns `model_status` |
+| GET | `/api/status` | Full model status and name |
+| GET | `/api/samples` | Lists bundled demo sample files |
+| GET | `/api/samples/{filename}` | Serves a demo sample WAV |
+| POST | `/api/extract` | Runs extraction; accepts `mixed_audio` + `reference_audio` |
+| GET | `/api/audio/{filename}` | Retrieves extracted output WAV |
 
-The launchers automatically check the backend and start it when necessary. The applications share the FastAPI backend.
-
-**Backend API:** http://127.0.0.1:8000  
-**API Documentation:** http://127.0.0.1:8000/docs
-
-To stop a running application, press `Ctrl+C` in its terminal.
+Interactive docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
 ---
 
-## 🧪 Demonstration Workflow
+## 📁 Directory Structure
 
-1. Start one of the three applications.
-2. Open its URL in a browser.
-3. Check the backend/model status indicator.
-4. Click **Load Demo Samples** if available, or upload your own audio recordings.
-5. Upload a multi-speaker mixture.
-6. Upload a reference recording of the target speaker.
-7. Listen to both input recordings.
-8. Click **Extract Target Speaker**.
-9. Wait for the extraction process to finish.
-10. Listen to the extracted target speech.
-11. Click **Download WAV** to save the output.
-
-Extraction time depends on the input audio duration and available hardware. The quality of the extracted speech may vary depending on the audio and reference recording.
+```
+Acoustic_PS_FINAL/
+├── the_actual_frontend_backend/
+│   └── usef tse project/           ← Main application root
+│       ├── backend/
+│       │   ├── app.py              ← FastAPI server
+│       │   ├── inference.py        ← USEFExtractor engine
+│       │   ├── checkpoints/
+│       │   │   ├── best_stage_c_sanada.pt          ← Stage C (production)
+│       │   │   └── usef_tfgridnet_wsj02mix.pth.tar ← Baseline (preserved)
+│       │   ├── samples/            ← Demo audio files
+│       │   └── temp/               ← Extracted output files (auto-cleaned)
+│       ├── frontend/               ← Research/demo UI (port 5173)
+│       ├── frontend-user/          ← Desktop user UI (port 5174)
+│       ├── frontend-user-mobile/   ← Mobile PWA (port 5175)
+│       ├── original-USEF-TSE/      ← Original model architecture (unmodified)
+│       ├── docs/
+│       │   ├── STAGE_C_CHECKPOINT.md   ← Checkpoint provenance & verification
+│       │   ├── TRAINING_STAGES.md      ← Stage A/B/C training details
+│       │   └── EVALUATION_RESULTS.md   ← Full 1,500-sample evaluation
+│       ├── run_app.py              ← Launcher: backend + frontend
+│       ├── run_app_user.py         ← Launcher: backend + frontend-user
+│       └── run_app_user_mobile.py  ← Launcher: backend + frontend-user-mobile
+├── SANADA_USEF_Experiments/        ← Stage A/B/C checkpoints & training logs
+├── SANADA_Full_Evaluation_Results/ ← Full evaluation data & pilot audio
+├── USEF-TSE/                       ← Training notebook & project zip
+├── experiments/                    ← Training log copies (stage A/B/C)
+└── outputs/
+    ├── evaluation_results/         ← 1,500-sample evaluation CSVs & JSONs
+    └── presentation_figures/       ← Evaluation graphs
+```
 
 ---
 
-## 🔌 API Endpoints
+## 🔊 Audio Pipeline
 
-The backend exposes REST API endpoints through FastAPI.
+All audio is processed at **8,000 Hz** (the model's training sample rate):
 
-| Endpoint | Purpose |
+1. User uploads audio (any sample rate)
+2. Backend converts to mono and resamples to 8 kHz
+3. USEF-TFGridNet extracts the target speaker in the 8 kHz domain
+4. Output is saved as a 16-bit PCM WAV at 8 kHz
+
+Upsampling back to higher rates is intentionally avoided — it would only interpolate silence above 4 kHz without adding real spectral content.
+
+---
+
+## 📊 Evaluation Results Summary
+
+| Condition | Samples | Baseline SI-SNRi | Stage C SI-SNRi | Gain |
+|---|---|---|---|---|
+| 2-speaker | 200 | 2.17 dB | **13.97 dB** | **+11.80 dB** |
+| 4-speaker | 400 | 3.55 dB | **14.35 dB** | **+10.80 dB** |
+| 9-speaker | 900 | 0.79 dB | **9.99 dB** | **+9.20 dB** |
+| **Overall** | **1,500** | **1.71 dB** | **11.68 dB** | **+9.97 dB** |
+
+Full results: `outputs/evaluation_results/full_evaluation_results.csv`
+
+---
+
+## 📚 Documentation
+
+| Document | Description |
 |---|---|
-| `/health` | Basic backend health check |
-| `/api/health` | Backend and model readiness check |
-| `/api/status` | Model status and runtime information |
-| `/api/extract` | Submit audio for target speaker extraction |
-| `/api/samples/{filename}` | Retrieve a built-in demo sample |
-
-Interactive API documentation is available at:
-
-http://127.0.0.1:8000/docs
+| [`docs/STAGE_C_CHECKPOINT.md`](docs/STAGE_C_CHECKPOINT.md) | Checkpoint SHA-256, epoch, metrics, key format, load verification |
+| [`docs/TRAINING_STAGES.md`](docs/TRAINING_STAGES.md) | Stage A/B/C epochs, learning rates, per-epoch metrics |
+| [`docs/EVALUATION_RESULTS.md`](docs/EVALUATION_RESULTS.md) | Evaluation methodology, 1,500-sample statistics, provenance |
+| [`docs/architecture.jpeg`](docs/architecture.jpeg) | USEF-TFGridNet model architecture diagram |
 
 ---
 
-## ⚠️ Limitations and Notes
+## 🔗 References
 
-- The pretrained checkpoint must be obtained separately.
-- Extraction performance depends on the available CPU/GPU hardware.
-- The inference pipeline uses an 8 kHz model sample rate.
-- Output quality depends on the mixture audio, reference recording, and speaker overlap.
-- Mobile phone access requires the phone and computer to be connected to the same Wi-Fi network.
-- The mobile application must be accessed through the LAN URL printed by its launcher for phone testing.
-- PWA installation availability depends on browser and platform support.
-- The application is intended as an academic research demonstration and not as a production-grade speech processing service.
-
----
-
-## 📚 Original Research and Attribution
-
-This project is based on the research work:
-
-**USEF-TSE: Universal Speaker Embedding Free Target Speaker Extraction**
-
-- Research paper: https://arxiv.org/abs/2409.02615
-- Original repository: https://github.com/ZBang/USEF-TSE
-- Original code license: Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
-- License details: https://creativecommons.org/licenses/by-nc/4.0/
-
-The original USEF-TSE source code is retained in `original-USEF-TSE/` with its original LICENSE file.
-
-This project adds three web application interfaces, backend integration, audio inference functionality, and PWA support. These additional application components are separate contributions.
-
-The original research code is attributed to its respective authors. This project is an independent academic implementation and is not an official release of the original authors.
+- **Paper:** [USEF-TSE: Universal Speaker Embedding Free Target Speaker Extraction](https://arxiv.org/abs/2409.02615)
+- **Original code:** [ZBang/USEF-TSE](https://github.com/ZBang/USEF-TSE)
+- **Pretrained weights:** [ZBang/USEF-TSE on Hugging Face](https://huggingface.co/ZBang/USEF-TSE)
