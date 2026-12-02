@@ -71,3 +71,9 @@ dist/
 __pycache__/
 checkpoints/
 .git_nested_backup/
+
+*.orig
+*.bundle
+.vscode/
+*_backup/
+backend/temp/*.wav
