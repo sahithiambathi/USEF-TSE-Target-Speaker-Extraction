@@ -21,7 +21,7 @@ The pretrained USEF-TFGridNet was fine-tuned on the **SANADA dataset** using a 3
 | Stage B | 4-speaker | 5 | 14.15 dB |
 | **Stage C** | **2+4+9-speaker** | **3** | **12.56 dB** |
 
-**Production checkpoint:** `best_stage_c_sanada.pt`
+**Production checkpoint:** `backend/checkpoints/best_stage_c_sanada.pt`
 - SHA-256: `C184FE04C7C1FEC9C5B1FA00D405365AEEEABFA253EE9B926874E6D000F2A7D6`
 - Epoch: 3 | Val SI-SNRi: 12.56 dB | Parameters: 15,641,885
 
@@ -50,14 +50,26 @@ cd backend
 pip install -r requirements.txt
 ```
 
-### 2. Verify checkpoint is present
+### 2. Install Frontend dependencies (on a fresh clone)
 
-```
-backend/checkpoints/best_stage_c_sanada.pt   ← Stage C production model (~179 MB)
-backend/checkpoints/usef_tfgridnet_wsj02mix.pth.tar  ← Baseline pretrained (preserved)
+```bash
+cd frontend && npm install
+cd ../frontend-user && npm install
+cd ../frontend-user-mobile && npm install
 ```
 
-### 3. Run an application
+### 3. Verify checkpoints are present
+
+```text
+backend/checkpoints/best_stage_c_sanada.pt           ← Stage C production model (~179 MB)
+backend/checkpoints/usef_tfgridnet_wsj02mix.pth.tar  ← Baseline pretrained (preserved fallback)
+```
+
+*(Checkpoints are excluded from Git by `.gitignore` and must be placed in `backend/checkpoints/` locally.)*
+
+### 4. Run an application
+
+All three interfaces share the same FastAPI backend on `http://127.0.0.1:8000` (run one launcher at a time):
 
 **Main research/demo interface (port 5173):**
 ```bash
@@ -95,7 +107,7 @@ Press **Ctrl+C** to stop both.
 
 ### 3. Mobile PWA — `frontend-user-mobile/` (port 5175)
 
-- Fully responsive mobile-first layout
+- Fully responsive mobile-first layout (`host: true` in `vite.config.js`)
 - LAN accessible from phones on the same Wi-Fi network
 - Installable as a Progressive Web App (PWA) via Chrome → "Add to Home screen"
 
@@ -103,7 +115,7 @@ Press **Ctrl+C** to stop both.
 
 ## ⚙️ Backend Configuration
 
-The backend (`backend/app.py` + `backend/inference.py`) is a FastAPI server on port 8000.
+The backend (`backend/app.py` + `backend/inference.py`) is a FastAPI server on port `8000`. All three Vite frontends proxy `/api/*` requests to `http://127.0.0.1:8000`.
 
 ### Checkpoint priority order
 
@@ -123,8 +135,8 @@ See `backend/.env.example` for more details.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/health` | Fast health check; returns `model_status` |
-| GET | `/api/status` | Full model status and name |
+| GET | `/health`, `/api/health` | Fast health check; returns `model_status` |
+| GET | `/api/status` | Full model status, name, device, and sample rate |
 | GET | `/api/samples` | Lists bundled demo sample files |
 | GET | `/api/samples/{filename}` | Serves a demo sample WAV |
 | POST | `/api/extract` | Runs extraction; accepts `mixed_audio` + `reference_audio` |
@@ -136,50 +148,41 @@ Interactive docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
 ## 📁 Directory Structure
 
-```
-Acoustic_PS_FINAL/
-├── the_actual_frontend_backend/
-│   └── usef tse project/           ← Main application root
-│       ├── backend/
-│       │   ├── app.py              ← FastAPI server
-│       │   ├── inference.py        ← USEFExtractor engine
-│       │   ├── checkpoints/
-│       │   │   ├── best_stage_c_sanada.pt          ← Stage C (production)
-│       │   │   └── usef_tfgridnet_wsj02mix.pth.tar ← Baseline (preserved)
-│       │   ├── samples/            ← Demo audio files
-│       │   └── temp/               ← Extracted output files (auto-cleaned)
-│       ├── frontend/               ← Research/demo UI (port 5173)
-│       ├── frontend-user/          ← Desktop user UI (port 5174)
-│       ├── frontend-user-mobile/   ← Mobile PWA (port 5175)
-│       ├── original-USEF-TSE/      ← Original model architecture (unmodified)
-│       ├── docs/
-│       │   ├── STAGE_C_CHECKPOINT.md   ← Checkpoint provenance & verification
-│       │   ├── TRAINING_STAGES.md      ← Stage A/B/C training details
-│       │   └── EVALUATION_RESULTS.md   ← Full 1,500-sample evaluation
-│       ├── run_app.py              ← Launcher: backend + frontend
-│       ├── run_app_user.py         ← Launcher: backend + frontend-user
-│       └── run_app_user_mobile.py  ← Launcher: backend + frontend-user-mobile
-├── SANADA_USEF_Experiments/        ← Stage A/B/C checkpoints & training logs
-├── SANADA_Full_Evaluation_Results/ ← Full evaluation data & pilot audio
-├── USEF-TSE/                       ← Training notebook & project zip
-├── experiments/                    ← Training log copies (stage A/B/C)
-└── outputs/
-    ├── evaluation_results/         ← 1,500-sample evaluation CSVs & JSONs
-    └── presentation_figures/       ← Evaluation graphs
+```text
+USEF-TSE-Target-Speaker-Extraction/
+├── backend/
+│   ├── app.py                     ← FastAPI server (port 8000)
+│   ├── inference.py               ← USEFExtractor engine
+│   ├── requirements.txt           ← Python dependencies
+│   ├── .env.example               ← Checkpoint override examples
+│   ├── checkpoints/               ← Model weights (gitignored)
+│   │   ├── best_stage_c_sanada.pt          ← Stage C (production)
+│   │   └── usef_tfgridnet_wsj02mix.pth.tar ← Baseline (preserved)
+│   ├── samples/                   ← Demo audio files
+│   └── temp/                      ← Extracted output files (auto-cleaned)
+├── frontend/                      ← Research/demo UI (port 5173)
+├── frontend-user/                 ← Desktop user UI (port 5174)
+├── frontend-user-mobile/          ← Mobile PWA (port 5175)
+├── original-USEF-TSE/             ← Original model architecture (unmodified)
+├── docs/                          ← Checkpoint, training, evaluation docs & reports/
+├── experiments/                   ← Stage A/B/C logs & stage_c_interferer_ablation/
+├── outputs/                       ← 1,500-sample evaluation CSVs/JSONs & figures
+├── notebooks/                     ← SANADA_TSE_Training.ipynb
+├── training_archive/              ← Consolidated Stage A/B/C checkpoints & backups (gitignored)
+├── run_app.py                     ← Launcher: backend + frontend
+├── run_app_user.py                ← Launcher: backend + frontend-user
+└── run_app_user_mobile.py         ← Launcher: backend + frontend-user-mobile
 ```
 
 ---
 
 ## 🔊 Audio Pipeline
 
-All audio is processed at **8,000 Hz** (the model's training sample rate):
-
-1. User uploads audio (any sample rate)
-2. Backend converts to mono and resamples to 8 kHz
-3. USEF-TFGridNet extracts the target speaker in the 8 kHz domain
-4. Output is saved as a 16-bit PCM WAV at 8 kHz
-
-Upsampling back to higher rates is intentionally avoided — it would only interpolate silence above 4 kHz without adding real spectral content.
+1. User uploads mixture and target speaker reference audio (`.wav`, `.mp3`, `.flac`, `.ogg`, `.m4a`).
+2. Backend (`backend/inference.py`) converts audio to mono and resamples to **8,000 Hz** (`TARGET_SR`) using bandlimited sinc interpolation (`torchaudio.transforms.Resample(..., resampling_method="sinc_interp_hann")`).
+3. Energy-based Voice Activity Detection (`apply_energy_vad`) strips silent frames from the target reference enrollment audio.
+4. USEF-TFGridNet executes target speaker extraction in the **8,000 Hz** STFT domain (`n_fft=128`, `hop_length=64`).
+5. The extracted waveform is resampled to **16,000 Hz** (`OUTPUT_SR`) via `sinc_interp_hann`, aligned to the original mixture duration, peak-protected if above `0.99`, and saved as a 16-bit PCM WAV.
 
 ---
 

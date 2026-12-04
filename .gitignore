@@ -77,3 +77,5 @@ checkpoints/
 .vscode/
 *_backup/
 backend/temp/*.wav
+training_archive/
+
