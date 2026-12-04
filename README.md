@@ -1,217 +1,410 @@
 # USEF-TSE: Target Speaker Extraction Web Application
-## SANADA Fine-Tuned — Stage C Production Release
 
-A full-stack web application for demonstrating **Universal Speaker Embedding Free Target Speaker Extraction (USEF-TSE)** using a USEF-TFGridNet model fine-tuned on the SANADA dataset.
+**SANADA Fine-Tuned — Stage C Production Release**
 
-Users upload a multi-speaker audio mixture and a short reference recording of the target speaker, extract the target speaker's voice, listen to the result, and download the extracted audio.
+A web application for **Universal Speaker Embedding Free Target Speaker Extraction (USEF-TSE)**. It allows users to upload a mixed audio recording and a reference recording of the target speaker, then extract the target speaker's voice from the mixture.
 
-**Based on the research paper:**
-USEF-TSE: Universal Speaker Embedding Free Target Speaker Extraction by Z. Bang et al.
-[arXiv:2409.02615](https://arxiv.org/abs/2409.02615)
+The project is based on the research paper:
 
----
-
-## 🧠 Model: USEF-TFGridNet (Stage C, SANADA Fine-Tuned)
-
-The pretrained USEF-TFGridNet was fine-tuned on the **SANADA dataset** using a 3-stage curriculum:
-
-| Stage | Mix Type | Epochs | Best Val SI-SNRi |
-|---|---|---|---|
-| Stage A | 2-speaker | 10 | 17.49 dB |
-| Stage B | 4-speaker | 5 | 14.15 dB |
-| **Stage C** | **2+4+9-speaker** | **3** | **12.56 dB** |
-
-**Production checkpoint:** `backend/checkpoints/best_stage_c_sanada.pt`
-- SHA-256: `C184FE04C7C1FEC9C5B1FA00D405365AEEEABFA253EE9B926874E6D000F2A7D6`
-- Epoch: 3 | Val SI-SNRi: 12.56 dB | Parameters: 15,641,885
-
-**Full evaluation (1,500 test extractions, 0 failures):**
-- Mean SI-SNRi: **11.68 dB** (vs baseline 1.71 dB, improvement: **+9.97 dB**)
-- 2-speaker: 13.97 dB | 4-speaker: 14.35 dB | 9-speaker: 9.99 dB
-
-See [`docs/STAGE_C_CHECKPOINT.md`](docs/STAGE_C_CHECKPOINT.md),
-[`docs/TRAINING_STAGES.md`](docs/TRAINING_STAGES.md), and
-[`docs/EVALUATION_RESULTS.md`](docs/EVALUATION_RESULTS.md) for full details.
+**USEF-TSE: Universal Speaker Embedding Free Target Speaker Extraction**  
+[Research Paper — arXiv:2409.02615](https://arxiv.org/abs/2409.02615)
 
 ---
 
-## 🚀 Quick Start
+## 1. Project Overview
 
-### Prerequisites
+The application provides three interfaces connected to a shared FastAPI backend:
 
-- Python 3.10+
-- PyTorch 2.0+
-- Node.js 18+ and npm
+| Interface | Folder | Launcher | Port |
+|---|---|---|---:|
+| Developer / Research | `frontend/` | `run_app.py` | 5173 |
+| Desktop User | `frontend-user/` | `run_app_user.py` | 5174 |
+| Mobile User | `frontend-user-mobile/` | `run_app_user_mobile.py` | 5175 |
 
-### 1. Install Python dependencies
+All three interfaces communicate with the backend running on port `8000`.
+
+**Important:** Run one launcher at a time because each launcher starts the shared backend on port `8000`.
+
+### Main Features
+
+- Upload a mixed audio recording.
+- Upload a reference recording containing the target speaker.
+- Extract the target speaker's voice from the mixture.
+- Listen to the extracted audio.
+- Download the extracted audio.
+- Use the desktop or mobile-friendly interface.
+- Access the mobile interface from another device on the same Wi-Fi network.
+
+---
+
+## 2. Model and Training
+
+The application uses the USEF-TFGridNet architecture fine-tuned on the SANADA dataset.
+
+Training was performed in three stages:
+
+| Training Stage | Epochs | Validation SI-SNRi |
+|---|---:|---:|
+| Stage A | 10 | 17.49 dB |
+| Stage B | 5 | 14.15 dB |
+| Stage C | 3 | 12.56 dB |
+
+The production application uses the Stage C checkpoint by default.
+
+### Production Checkpoint
+
+| Property | Value |
+|---|---|
+| Checkpoint | `best_stage_c_sanada.pt` |
+| Training stage | Stage C |
+| Best epoch | 3 |
+| Parameters | 15,641,885 |
+| Validation SI-SNRi | 12.56 dB |
+| SHA-256 | `C184FE04C7C1FEC9C5B1FA00D405365AEEEABFA253EE9B926874E6D000F2A7D6` |
+
+### Checkpoint Selection Priority
+
+The backend selects a checkpoint in the following order:
+
+1. Checkpoint specified by the `USEF_CHECKPOINT` environment variable.
+2. `backend/checkpoints/best_stage_c_sanada.pt`
+3. `backend/checkpoints/usef_tfgridnet_wsj02mix.pth.tar`
+
+The Stage C checkpoint is not included in the Git repository. It must be obtained separately from the project team or the project's training archive and placed in the expected checkpoint directory.
+
+The pretrained baseline checkpoint is associated with the upstream USEF-TSE project. See the upstream reference links below.
+
+---
+
+## 3. Evaluation Results
+
+The fine-tuned Stage C model was evaluated on 1,500 held-out SANADA test samples.
+
+| Speaker Category | Baseline SI-SNRi | Stage C SI-SNRi |
+|---|---:|---:|
+| 2 speakers | 2.17 dB | 13.97 dB |
+| 4 speakers | 3.55 dB | 14.35 dB |
+| 9 speakers | 0.79 dB | 9.99 dB |
+| **Overall** | **1.71 dB** | **11.68 dB** |
+
+**Overall improvement: +9.97 dB SI-SNRi**
+
+- Total evaluation samples: 1,500
+- Failed samples: 0
+
+Detailed evaluation information is available in `docs/EVALUATION_RESULTS.md` and `outputs/evaluation_results/`.
+
+---
+
+## 4. Requirements
+
+Install the following before running the application:
+
+- Python 3.10 or later
+- PyTorch 2.x or compatible version
+- Node.js 18 or later
+- npm
+
+A compatible PyTorch installation is required for the machine's operating system and available hardware.
+
+---
+
+## 5. Installation
+
+### Step 1: Clone the repository
 
 ```bash
-cd backend
-pip install -r requirements.txt
+git clone https://github.com/sahithiambathi/USEF-TSE-Target-Speaker-Extraction.git
+cd USEF-TSE-Target-Speaker-Extraction
 ```
 
-### 2. Install Frontend dependencies (on a fresh clone)
+### Step 2: Install Python dependencies
+
+From the repository root:
 
 ```bash
-cd frontend && npm install
-cd ../frontend-user && npm install
-cd ../frontend-user-mobile && npm install
+pip install -r backend/requirements.txt
 ```
 
-### 3. Verify checkpoints are present
+### Step 3: Install frontend dependencies
+
+Run the following commands from the repository root:
+
+```bash
+cd frontend
+npm install
+cd ..
+
+cd frontend-user
+npm install
+cd ..
+
+cd frontend-user-mobile
+npm install
+cd ..
+```
+
+### Step 4: Add the model checkpoints
+
+Create the checkpoint directory if it does not already exist:
+
+```bash
+mkdir backend\checkpoints
+```
+
+Place the required checkpoint files inside:
 
 ```text
-backend/checkpoints/best_stage_c_sanada.pt           ← Stage C production model (~179 MB)
-backend/checkpoints/usef_tfgridnet_wsj02mix.pth.tar  ← Baseline pretrained (preserved fallback)
+backend/checkpoints/
+├── best_stage_c_sanada.pt
+└── usef_tfgridnet_wsj02mix.pth.tar
 ```
 
-*(Checkpoints are excluded from Git by `.gitignore` and must be placed in `backend/checkpoints/` locally.)*
+The Stage C checkpoint must be obtained separately from the project team or training archive. The pretrained baseline checkpoint can be obtained from the upstream USEF-TSE project.
 
-### 4. Run an application
+**Note:** Model checkpoints and the training archive are excluded from this Git repository. A fresh clone does not automatically contain them.
 
-All three interfaces share the same FastAPI backend on `http://127.0.0.1:8000` (run one launcher at a time):
+---
 
-**Main research/demo interface (port 5173):**
+## 6. Running the Application
+
+Run the commands from the repository root.
+
+### Developer / Research Interface
+
 ```bash
 python run_app.py
 ```
 
-**Desktop user interface (port 5174):**
+Open:
+
+`http://localhost:5173`
+
+### Desktop User Interface
+
 ```bash
 python run_app_user.py
 ```
 
-**Mobile PWA interface (port 5175, LAN accessible):**
+Open:
+
+`http://localhost:5174`
+
+### Mobile User Interface
+
 ```bash
 python run_app_user_mobile.py
 ```
 
-Each launcher starts the backend and frontend together.
-Press **Ctrl+C** to stop both.
+Open:
 
----
+`http://localhost:5175`
 
-## 🖥️ Application Interfaces
+### Accessing the Mobile Interface from a Phone
 
-### 1. Main Research/Demo — `frontend/` (port 5173)
+1. Connect the phone and computer to the same Wi-Fi network.
+2. Find the computer's local IPv4 address.
+3. Start the mobile launcher.
+4. Open the following address in the phone's browser, replacing the placeholder with the computer's IP address:
 
-- Full feature set: audio upload, demo samples, model status panel, extraction process visualisation, waveform display
-- Shows `InsideExtractionProcess` diagram with timing breakdown
-- Includes `AboutResearchSection` with USEF-TSE paper details
-
-### 2. Desktop User — `frontend-user/` (port 5174)
-
-- Clean, focused interface for end users
-- Mixture upload + reference upload → extraction → playback + download
-- No technical metadata panels
-
-### 3. Mobile PWA — `frontend-user-mobile/` (port 5175)
-
-- Fully responsive mobile-first layout (`host: true` in `vite.config.js`)
-- LAN accessible from phones on the same Wi-Fi network
-- Installable as a Progressive Web App (PWA) via Chrome → "Add to Home screen"
-
----
-
-## ⚙️ Backend Configuration
-
-The backend (`backend/app.py` + `backend/inference.py`) is a FastAPI server on port `8000`. All three Vite frontends proxy `/api/*` requests to `http://127.0.0.1:8000`.
-
-### Checkpoint priority order
-
-1. `USEF_CHECKPOINT` environment variable (explicit override)
-2. `backend/checkpoints/best_stage_c_sanada.pt` ← **default (Stage C, production)**
-3. `backend/checkpoints/usef_tfgridnet_wsj02mix.pth.tar` ← fallback (pretrained baseline)
-
-To use the pretrained baseline for comparison (PowerShell):
-```powershell
-$env:USEF_CHECKPOINT = "checkpoints\usef_tfgridnet_wsj02mix.pth.tar"
-python app.py
+```text
+http://<YOUR-LAPTOP-IP>:5175
 ```
 
-See `backend/.env.example` for more details.
+For example, the address will look like:
 
-### API Endpoints
+```text
+http://192.168.x.x:5175
+```
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/health`, `/api/health` | Fast health check; returns `model_status` |
-| GET | `/api/status` | Full model status, name, device, and sample rate |
-| GET | `/api/samples` | Lists bundled demo sample files |
-| GET | `/api/samples/{filename}` | Serves a demo sample WAV |
-| POST | `/api/extract` | Runs extraction; accepts `mixed_audio` + `reference_audio` |
-| GET | `/api/audio/{filename}` | Retrieves extracted output WAV |
+Normal browser access and audio extraction work over the local network when the computer's firewall and network settings allow the connection.
 
-Interactive docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+**PWA installation note:** Full Progressive Web App installation and Service Worker functionality require a secure context, generally HTTPS or localhost. Plain HTTP access through a LAN IP may allow normal browser usage but restrict PWA installation features.
 
 ---
 
-## 📁 Directory Structure
+## 7. Audio Processing Pipeline
+
+The backend processes uploaded audio through the following stages:
+
+1. **Audio Upload:** Receives the mixed audio and target-speaker reference audio.
+2. **Audio Preparation:** Converts audio to mono and resamples it to the model's required sample rate.
+3. **Reference Processing:** Applies energy-based Voice Activity Detection (VAD) to the reference audio.
+4. **Target Speaker Extraction:** Performs model inference using USEF-TFGridNet at 8 kHz.
+5. **Output Resampling:** Resamples the extracted audio from 8 kHz to 16 kHz.
+6. **Output Preparation:** Aligns the output length, applies peak protection, and writes a 16-bit PCM WAV file.
+7. **Audio Playback and Download:** Returns the extracted audio to the frontend.
+
+### Sample Rate Information
+
+The model performs its actual inference at **8 kHz**.
+
+The final extracted audio is resampled to **16 kHz** for output compatibility.
+
+| Stage | Sample Rate |
+|---|---:|
+| Model input and inference | 8 kHz |
+| Final extracted audio | 16 kHz |
+| `/api/status` model sample-rate field | 8 kHz |
+| `/api/extract` output sample-rate field | 16 kHz |
+
+Resampling the output to 16 kHz does not restore audio frequencies that were not present in the original 8 kHz signal. It changes the output sampling rate for compatibility.
+
+### Supported Audio Formats
+
+- WAV
+- MP3
+- FLAC
+- OGG
+- M4A
+
+---
+
+## 8. Backend API
+
+The application uses a FastAPI backend.
+
+Default backend address:
+
+`http://127.0.0.1:8000`
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Backend health check |
+| GET | `/api/health` | API health check |
+| GET | `/api/status` | Model and application status |
+| GET | `/api/samples` | List available demo samples |
+| GET | `/api/samples/{filename}` | Retrieve a sample audio file |
+| POST | `/api/extract` | Extract the target speaker |
+| GET | `/api/audio/{filename}` | Retrieve extracted audio |
+
+### Extraction Request
+
+The `POST /api/extract` endpoint accepts two audio files:
+
+- `mixed_audio`
+- `reference_audio`
+
+The backend processes these inputs and returns the extraction result, including the output audio information.
+
+---
+
+## 9. Project Directory Structure
 
 ```text
 USEF-TSE-Target-Speaker-Extraction/
+│
 ├── backend/
-│   ├── app.py                     ← FastAPI server (port 8000)
-│   ├── inference.py               ← USEFExtractor engine
-│   ├── requirements.txt           ← Python dependencies
-│   ├── .env.example               ← Checkpoint override examples
-│   ├── checkpoints/               ← Model weights (gitignored)
-│   │   ├── best_stage_c_sanada.pt          ← Stage C (production)
-│   │   └── usef_tfgridnet_wsj02mix.pth.tar ← Baseline (preserved)
-│   ├── samples/                   ← Demo audio files
-│   └── temp/                      ← Extracted output files (auto-cleaned)
-├── frontend/                      ← Research/demo UI (port 5173)
-├── frontend-user/                 ← Desktop user UI (port 5174)
-├── frontend-user-mobile/          ← Mobile PWA (port 5175)
-├── original-USEF-TSE/             ← Original model architecture (unmodified)
-├── docs/                          ← Checkpoint, training, evaluation docs & reports/
-├── experiments/                   ← Stage A/B/C logs & stage_c_interferer_ablation/
-├── outputs/                       ← 1,500-sample evaluation CSVs/JSONs & figures
-├── notebooks/                     ← SANADA_TSE_Training.ipynb
-├── training_archive/              ← Consolidated Stage A/B/C checkpoints & backups (gitignored)
-├── run_app.py                     ← Launcher: backend + frontend
-├── run_app_user.py                ← Launcher: backend + frontend-user
-└── run_app_user_mobile.py         ← Launcher: backend + frontend-user-mobile
+│   ├── app.py
+│   ├── inference.py
+│   ├── requirements.txt
+│   ├── .env.example
+│   ├── checkpoints/
+│   ├── samples/
+│   └── temp/
+│
+├── frontend/
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.js
+│
+├── frontend-user/
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.js
+│
+├── frontend-user-mobile/
+│   ├── public/
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.js
+│
+├── original-USEF-TSE/
+│   └── models/
+│
+├── docs/
+│   ├── STAGE_C_CHECKPOINT.md
+│   ├── TRAINING_STAGES.md
+│   ├── EVALUATION_RESULTS.md
+│   ├── architecture.jpeg
+│   └── reports/
+│
+├── experiments/
+│   ├── stage_a/
+│   ├── stage_b/
+│   └── stage_c/
+│
+├── outputs/
+│   └── evaluation_results/
+│       └── full_evaluation_results.csv
+│
+├── notebooks/
+│   └── SANADA_TSE_Training.ipynb
+│
+├── training_archive/
+│
+├── run_app.py
+├── run_app_user.py
+├── run_app_user_mobile.py
+├── .gitignore
+└── README.md
 ```
 
----
-
-## 🔊 Audio Pipeline
-
-1. User uploads mixture and target speaker reference audio (`.wav`, `.mp3`, `.flac`, `.ogg`, `.m4a`).
-2. Backend (`backend/inference.py`) converts audio to mono and resamples to **8,000 Hz** (`TARGET_SR`) using bandlimited sinc interpolation (`torchaudio.transforms.Resample(..., resampling_method="sinc_interp_hann")`).
-3. Energy-based Voice Activity Detection (`apply_energy_vad`) strips silent frames from the target reference enrollment audio.
-4. USEF-TFGridNet executes target speaker extraction in the **8,000 Hz** STFT domain (`n_fft=128`, `hop_length=64`).
-5. The extracted waveform is resampled to **16,000 Hz** (`OUTPUT_SR`) via `sinc_interp_hann`, aligned to the original mixture duration, peak-protected if above `0.99`, and saved as a 16-bit PCM WAV.
+**Note:** Checkpoints, training archives, temporary outputs, and other ignored files may be present in a local working copy but are not necessarily included in a fresh GitHub clone.
 
 ---
 
-## 📊 Evaluation Results Summary
-
-| Condition | Samples | Baseline SI-SNRi | Stage C SI-SNRi | Gain |
-|---|---|---|---|---|
-| 2-speaker | 200 | 2.17 dB | **13.97 dB** | **+11.80 dB** |
-| 4-speaker | 400 | 3.55 dB | **14.35 dB** | **+10.80 dB** |
-| 9-speaker | 900 | 0.79 dB | **9.99 dB** | **+9.20 dB** |
-| **Overall** | **1,500** | **1.71 dB** | **11.68 dB** | **+9.97 dB** |
-
-Full results: `outputs/evaluation_results/full_evaluation_results.csv`
-
----
-
-## 📚 Documentation
+## 10. Project Documentation
 
 | Document | Description |
 |---|---|
-| [`docs/STAGE_C_CHECKPOINT.md`](docs/STAGE_C_CHECKPOINT.md) | Checkpoint SHA-256, epoch, metrics, key format, load verification |
-| [`docs/TRAINING_STAGES.md`](docs/TRAINING_STAGES.md) | Stage A/B/C epochs, learning rates, per-epoch metrics |
-| [`docs/EVALUATION_RESULTS.md`](docs/EVALUATION_RESULTS.md) | Evaluation methodology, 1,500-sample statistics, provenance |
-| [`docs/architecture.jpeg`](docs/architecture.jpeg) | USEF-TFGridNet model architecture diagram |
+| `docs/STAGE_C_CHECKPOINT.md` | Production checkpoint details |
+| `docs/TRAINING_STAGES.md` | Stage A, B, and C training information |
+| `docs/EVALUATION_RESULTS.md` | Evaluation methodology and results |
+| `docs/architecture.jpeg` | Project architecture diagram |
+| `docs/reports/` | Detailed technical, inference, metric verification, and training diagnostic reports |
+| `notebooks/SANADA_TSE_Training.ipynb` | SANADA training notebook |
 
 ---
 
-## 🔗 References
+## 11. Technologies Used
 
-- **Paper:** [USEF-TSE: Universal Speaker Embedding Free Target Speaker Extraction](https://arxiv.org/abs/2409.02615)
-- **Original code:** [ZBang/USEF-TSE](https://github.com/ZBang/USEF-TSE)
-- **Pretrained weights:** [ZBang/USEF-TSE on Hugging Face](https://huggingface.co/ZBang/USEF-TSE)
+### Backend
+- Python
+- FastAPI
+- PyTorch
+- Torchaudio
+- Uvicorn
+
+### Frontend
+- React
+- Vite
+- JavaScript
+- HTML
+- CSS
+
+### Model
+- USEF-TFGridNet
+- Target Speaker Extraction
+- SI-SNRi-based evaluation
+
+---
+
+## 12. References
+
+1. Bang et al., **USEF-TSE: Universal Speaker Embedding Free Target Speaker Extraction**, arXiv:2409.02615.  
+   https://arxiv.org/abs/2409.02615
+
+2. Original USEF-TSE GitHub repository:  
+   https://github.com/ZBang/USEF-TSE
+
+3. Project repository:  
+   https://github.com/sahithiambathi/USEF-TSE-Target-Speaker-Extraction
+
+---
+
+## 13. Acknowledgement
+
+This project extends the original USEF-TSE research with SANADA dataset fine-tuning and a web application supporting developer, desktop, and mobile interfaces.
+
+The application demonstrates target speaker extraction using a reference recording and a mixed audio recording.
